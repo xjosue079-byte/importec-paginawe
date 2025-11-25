@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acerca de nosotros</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- CSS Local -->
+  <link rel="stylesheet" th:href="@{/css/acerca.css}" />
+</head>
+
+<body class="bg text-light">
+
+  <header class="navbar navbar-expand-lg navbar-custom shadow-sm px-4">
+    <div class="container">
+      <!-- Logo con dropdown -->
+      <div class="dropdown" th:if="${usuarioNombre != null}">
+        <a class="navbar-brand dropdown-toggle d-flex align-items-center" href="#" role="button"
+          data-bs-toggle="dropdown" aria-expanded="false">
+          <img src="/img/logoportada2.png" alt="Logo Importec" class="logo-img">
+        </a>
+
+        <ul class="dropdown-menu">
+          <li th:if="${usuarioRol == 'ADMIN'}">
+            <a class="dropdown-item" th:href="@{/admin/usuarios}">Usuarios</a>
+          </li>
+          <li th:if="${usuarioRol == 'USUARIO'}">
+            <a class="dropdown-item" th:href="@{/usuario/perfil}">Mi Perfil</a>
+          </li>
+
+          <li th:if="${usuarioRol == 'ADMIN'}">
+            <a class="dropdown-item" th:href="@{/admin/productos}">Productos</a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Logo normal si NO está logueado -->
+      <a class="navbar-brand" th:href="@{/}" th:if="${usuarioNombre == null}">
+        <img src="/img/logoportada2.png" alt="Logo Importec" class="logo-img">
+      </a>
+
+      <!-- Botón menú responsive -->
+      <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse"
+        data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Menú principal -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center text-center">
+          <li class="nav-item"><a class="nav-link nav-hover" th:href="@{/nosotros}">Nosotros</a></li>
+          <li class="nav-item"><a class="nav-link nav-hover" th:href="@{/productos}">Productos</a></li>
+          <li class="nav-item"><a class="nav-link nav-hover" th:href="@{/contacto}">Contacto</a></li>
+
+          <!-- Botón login si NO está logueado -->
+          <li class="nav-item" th:if="${usuarioNombre == null}">
+            <a class="nav-link nav-hover btn-login d-flex align-items-center justify-content-center" href="#"
+              data-bs-toggle="modal" data-bs-target="#loginModal">
+              <img src="https://cdn-icons-png.flaticon.com/512/747/747376.png" alt="user" width="20" class="me-1">
+              Iniciar Sesión
+            </a>
+          </li>
+
+          <!-- Menú usuario si está logueado -->
+          <li class="nav-item dropdown" th:if="${usuarioNombre != null}">
+            <a class="nav-link dropdown-toggle d-flex align-items-center justify-content-center" href="#" role="button"
+              data-bs-toggle="dropdown" aria-expanded="false">
+              <img src="https://cdn-icons-png.flaticon.com/512/747/747376.png" width="20" class="me-1">
+              Hola, <strong th:text="${usuarioNombre}">Usuario</strong>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" th:href="@{/carrito}">Ver Carrito</a></li>
+              <li><a class="dropdown-item" th:href="@{/logout}">Cerrar Sesión</a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+    <!-- MODAL LOGIN/REGISTRO -->
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <ul class="nav nav-tabs card-header-tabs" role="tablist">
+            <li class="nav-item">
+              <button class="nav-link active" id="login-tab" data-bs-toggle="tab" data-bs-target="#login"
+                type="button">Iniciar Sesión</button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link" id="register-tab" data-bs-toggle="tab" data-bs-target="#register"
+                type="button">Registrarse</button>
+            </li>
+          </ul>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+
+        <div class="modal-body tab-content">
+          <!-- Login -->
+          <div class="tab-pane fade show active" id="login" role="tabpanel">
+            <div th:if="${errorLogin}" class="alert alert-danger" th:text="${errorLogin}"></div>
+            <form th:action="@{/auth/login}" method="post">
+              <div class="mb-3">
+                <label for="correo" class="form-label">Correo electrónico</label>
+                <input type="email" class="form-control" id="correo" name="correo" required>
+              </div>
+              <div class="mb-3">
+                <label for="password" class="form-label">Contraseña</label>
+                <input type="password" class="form-control" id="password" name="password" required>
+              </div>
+              <button type="submit" class="btn btn-orange w-100">Entrar</button>
+            </form>
+          </div>
+
+          <!-- Registro -->
+          <div class="tab-pane fade" id="register" role="tabpanel">
+            <div th:if="${mensajeRegistro}" class="alert alert-success" th:text="${mensajeRegistro}"></div>
+            <div th:if="${errorRegistro}" class="alert alert-danger" th:text="${errorRegistro}"></div>
+            <form th:action="@{/auth/register}" th:object="${usuario}" method="post">
+
+              <div class="mb-2">
+                <input type="text" th:field="*{nombre}" class="form-control" placeholder="Nombre">
+                <div th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}" class="text-danger small"></div>
+              </div>
+
+              <div class="mb-2">
+                <input type="text" th:field="*{apellido}" class="form-control" placeholder="Apellido">
+                <div th:if="${#fields.hasErrors('apellido')}" th:errors="*{apellido}" class="text-danger small"></div>
+              </div>
+
+              <div class="mb-2">
+                <input type="email" th:field="*{correo}" class="form-control" placeholder="Correo electrónico">
+                <div th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}" class="text-danger small"></div>
+              </div>
+
+              <div class="mb-2">
+                <input type="tel" th:field="*{telefono}" class="form-control" placeholder="Teléfono">
+                <div th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}" class="text-danger small"></div>
+              </div>
+
+              <div class="mb-2">
+                <input type="text" th:field="*{direccion}" class="form-control" placeholder="Dirección">
+                <div th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}" class="text-danger small"></div>
+              </div>
+
+              <div class="mb-2">
+                <input type="password" th:field="*{password}" class="form-control" placeholder="Contraseña">
+                <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-danger small"></div>
+              </div>
+
+              <!-- Campo oculto para asignar rol por defecto -->
+              <input type="hidden" th:field="*{rol}" value="USUARIO" />
+
+              <button type="submit" class="btn btn-orange w-100">Registrarse</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mostrar automáticamente el modal si hay mensajes -->
+  <script th:if="${errorLogin != null or errorRegistro != null or mensajeRegistro != null}">
+    var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+    loginModal.show();
+  </script>
+
+  <div style="margin-top: 70px;"></div>
+
+  <!-- SECCIÓN ACERCA DE -->
+  <section class="container py-5">
+    <section class="container py-5">
+      <h1 class="text-center text-neon mb-5">Acerca de Nosotros</h1>
+      <div class="row align-items-center mb-5">
+        <div class="col-md-6 text-center">
+          <img src="img/Importec.png" alt="Imagen de la empresa" class="img-fluid rounded shadow">
+        </div>
+        <div class="col-md-6">
+          <h3 class="text-neon">Nuestra Empresa</h3>
+          <p>IMPORTEC es una empresa especializada en la venta de equipos tecnológicos de alta calidad en la ciudad de
+            Ica, como computadoras, audífonos, accesorios y otros dispositivos innovadores que buscan mejorar la
+            experiencia tecnológica de sus clientes. Con una amplia gama de productos, IMPORTEC se posiciona como un
+            referente en el mercado, ofreciendo soluciones para todo tipo de necesidades, desde el trabajo profesional
+            hasta el entretenimiento personal.</p>
+          <p>La compañía se destaca por su compromiso con la satisfacción del cliente, brindando productos de última
+            generación a precios competitivos, y asegurando una atención personalizada para cada usuario. Además,
+            IMPORTEC se mantiene a la vanguardia de las tendencias tecnológicas, adaptándose constantemente a los
+            cambios del mercado y garantizando que sus clientes siempre encuentren lo más novedoso y funcional en
+            tecnología.</p>
+        </div>
+      </div>
+
+      <div class="row mb-5">
+        <div class="col-md-6 text-center">
+          <img src="img/ubicacion.png" alt="Mapa de ubicación" class="img-fluid rounded shadow">
+        </div>
+        <div class="col-md-6 d-flex flex-column justify-content-center">
+          <h3 class="text-neon">Nuestra Ubicación</h3>
+          <p><i class="fas fa-map-marker-alt"></i> La Libertad, Ica 11001</p>
+          <a href="https://maps.app.goo.gl/mbrYPDMBDZ5zr9129" target="_blank" class="btn btn-neon w-50">Google Maps</a>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <h3 class="text-neon">Síguenos en Redes Sociales</h3>
+        <div class="d-flex justify-content-center gap-4 flex-wrap">
+          <a href="#" target="_blank"><img class="logo"
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Facebook_Logo_%282019%29.png/768px-Facebook_Logo_%282019%29.png"
+              alt="Facebook" width="50"></a>
+          <a href="https://instagram.com/tu-perfil" target="_blank"><img class="logo"
+              src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Instagram_icon.png/1200px-Instagram_icon.png"
+              alt="Instagram" width="50"></a>
+          <a href="https://twitter.com/tu-perfil" target="_blank"><img class="logo"
+              src="https://img.freepik.com/vector-premium/nuevo-logotipo-twitter-x-2023-descarga-vector-logotipo-twitter-x_691560-10794.jpg?semt=ais_hybrid"
+              alt="Twitter" width="50"></a>
+          <a href="https://twitter.com/tu-perfil" target="_blank"><img class="logo"
+              src="https://upload.wikimedia.org/wikipedia/commons/5/5e/WhatsApp_icon.png" alt="WhatsApp" width="50"></a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-custom bg-dark text-white pt-4 mt-5">
+      <div class="container">
+
+        <!-- Redes Sociales -->
+        <div class="d-flex justify-content-center mb-4">
+          <a href="https://facebook.com" target="_blank" class="me-3 social-icon">
+            <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" width="28" alt="Facebook">
+          </a>
+          <a href="https://instagram.com" target="_blank" class="me-3 social-icon">
+            <img src="https://cdn-icons-png.flaticon.com/512/1384/1384063.png" width="28" alt="Instagram">
+          </a>
+          <a href="https://tiktok.com" target="_blank" class="me-3 social-icon">
+            <img src="https://cdn-icons-png.flaticon.com/512/3046/3046121.png" width="28" alt="TikTok">
+          </a>
+          <a href="https://wa.me/51999888777" target="_blank" class="social-icon">
+            <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" width="28" alt="WhatsApp">
+          </a>
+        </div>
+
+        <!-- Enlaces en columnas -->
+        <div class="row text-center text-md-start">
+          <div class="col-12 col-md-3 mb-3">
+            <a href="acerca.html" class="footer-link d-block mb-2">ACERCA DE</a>
+            <a href="contacto.html" class="footer-link d-block mb-2">CONTACTO</a>
+            <a href="empleo.html" class="footer-link d-block mb-2">EMPLEO</a>
+            <a href="lab-socio-desarrollador.html" class="footer-link d-block mb-2">LAB DE SOCIO DESARROLLADOR</a>
+          </div>
+          <div class="col-12 col-md-3 mb-3">
+            <a href="privacidad.html" class="footer-link d-block mb-2">Política de privacidad</a>
+            <a href="cookies.html" class="footer-link d-block mb-2">CONFIGURACIÓN DE COOKIES</a>
+            <a href="mapa.html" class="footer-link d-block mb-2">MAPA DEL SITIO</a>
+            <a href="inversores.html" class="footer-link d-block mb-2">INVERSORES</a>
+          </div>
+          <div class="col-12 col-md-3 mb-3">
+            <a href="terminos.html" class="footer-link d-block mb-2">TÉRMINOS DE USO</a>
+            <a href="sostenibilidad.html" class="footer-link d-block mb-2">SOSTENIBILIDAD</a>
+            <a href="reciclaje.html" class="footer-link d-block mb-2">Reciclaje</a>
+          </div>
+          <div class="col-12 col-md-3 mb-3">
+            <a href="prensa.html" class="footer-link d-block mb-2">PRENSA</a>
+            <a href="preferencias-email.html" class="footer-link d-block mb-2">PREFERENCIAS DE CORREO ELECTRÓNICO</a>
+            <a href="registro-email.html" class="footer-link d-block mb-2">PÁGINA DE INSCRIPCIÓN POR CORREO
+              ELECTRÓNICO</a>
+          </div>
+        </div>
+
+        <!-- Derechos reservados -->
+        <div class="text-center mt-4 border-top border-secondary pt-3">
+          <p class="mb-0 footer-text">&copy; 2025 Importec. Todos los derechos reservados.</p>
+        </div>
+
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

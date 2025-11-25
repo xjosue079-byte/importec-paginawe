@@ -1,0 +1,166 @@
+/* === Estilos generales existentes === */
+body {
+    background-color: #3c82fce1 !important;
+    color: black;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 20px;
+}
+
+h1, h3 {
+    color: black;
+    text-shadow: 0 0 5px skyblue;
+}
+
+.text-neon {
+    color: black;
+}
+
+.btn-neon {
+    background-color: #39ff14;
+    color: #000000;
+    font-weight: bold;
+    border-radius: 25px;
+    transition: all 0.3s ease-in-out;
+}
+
+.btn-neon:hover {
+    background-color: #2fff00;
+    transform: scale(1.05);
+}
+
+.logo {
+    border-radius: 10px;
+    transition: transform 0.3s;
+}
+
+.logo:hover {
+    transform: scale(1.1);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 255, 0, 0.4);
+}
+
+a {
+    color: #39ff14;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+p {
+  color:#000000;
+  text-align: justify;
+}
+
+header {
+    background-color: #121e2b !important;
+    border-bottom: 2px solid #00c3ff;
+    box-shadow: 0 0 10px rgba(0, 195, 255, 0.2);
+    padding: 10px 0;
+}
+
+/* Texto de marca: sin brillo, solo color plano */
+/* Header personalizado */
+.navbar-custom {
+  background-color: #1e293b; /* Azul oscuro */
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.logo-img {
+  height: 35px;
+}
+
+/* Estilo barra de búsqueda */
+.search-container {
+  width: 45%;
+  max-width: 600px;
+  background-color: white;
+  border-radius: 30px;
+  overflow: hidden;
+  margin: 0 1rem;
+}
+
+.search-input {
+  border: none;
+  padding-left: 20px;
+  border-radius: 30px 0 0 30px;
+}
+
+.search-input:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+.search-btn {
+  background-color: #fc8c3c;
+  border: none;
+  border-radius: 0 30px 30px 0;
+  padding: 0 15px;
+}
+
+/* Navegación */
+.nav-link {
+  color: white;
+  margin-left: 15px;
+  transition: color 0.3s ease;
+  font-weight: 500;
+}
+
+.nav-hover:hover {
+  color: #fc8c3c;
+}
+
+.footer-link {
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.footer-link:hover {
+  color: #ff8c42;
+  text-decoration: underline;
+}
+.modal-header {
+  background-color: #f5a42c;
+  color: white;
+  border-bottom: none;
+}
+.modal-body {
+  background-color: #2a70da;
+  color: #1c1c1c;
+}
+.btn {
+  background-color: #f5a42c;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 0.6rem;
+}
+.btn:hover {
+  background-color: #e67300;
+  color: white;
+}
+/* ==== RESPONSIVIDAD ==== */
+@media (max-width: 992px) {
+  .navbar-brand img.logo-img {
+    height: 35px;
+  }
+}
+
+@media (max-width: 768px) {
+  .product-card {
+    max-width: 90%;
+    margin: 10px auto;
+  }
+  .navbar-nav .nav-link {
+    padding: 10px 0;
+  }
+}

@@ -1,0 +1,655 @@
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tienda Gamer</title>
+
+  <!-- CSS local -->
+  <link rel="stylesheet" th:href="@{/css/estilos02.css}" />
+
+  <!-- Bootstrap CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+  <!-- Determinar si el usuario está logueado -->
+  <script th:inline="javascript">
+    /*<![CDATA[*/
+    const usuarioLogueado = /*[[${usuarioNombre != null}]]*/ false;
+    /*]]>*/
+  </script>
+
+  <!-- JS local -->
+  <script>
+    document.querySelector('.search-box').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const searchTerm = document.getElementById('catalogSearch').value.trim().toLowerCase();
+      let anyMatch = false;
+
+      document.querySelectorAll('.carousel-container').forEach(container => {
+        let hasVisibleProduct = false;
+        container.querySelectorAll('.product-card').forEach(card => {
+          const title = card.querySelector('.product-title').textContent.toLowerCase();
+          const match = title.includes(searchTerm);
+          card.style.display = match ? '' : 'none';
+          if (match) hasVisibleProduct = true;
+        });
+        container.style.display = hasVisibleProduct ? '' : 'none';
+        if (hasVisibleProduct) anyMatch = true;
+      });
+
+      if (!anyMatch) {
+        alert('No se encontraron productos para: "' + searchTerm + '"');
+      }
+    });
+  </script>
+
+
+</head>
+
+<body class="body">
+
+  <header class="top-navbar navbar-custom d-flex justify-content-between align-items-center px-3 py-2">
+    <a th:href="@{/productos}" class="logo d-flex align-items-center text-decoration-none">
+      <img src="img/logoportada2.png" alt="Logo Importec" class="logo-img">
+    </a>
+
+
+
+    <form class="search-box d-flex" role="search">
+      <input class="form-control me-2" type="search" placeholder="Buscar productos..." aria-label="Buscar"
+        id="catalogSearch">
+      <button class="btn" type="submit"><i class="bi bi-search"></i></button>
+    </form>
+
+
+
+    <div class="d-flex align-items-center">
+      <!-- Si no está logueado -->
+      <a class="nav-link d-flex align-items-center text-white" href="#" data-bs-toggle="modal"
+        data-bs-target="#loginModal" th:if="${usuarioNombre == null}">
+        <i class="bi bi-person me-1"></i>
+        Iniciar Sesión
+      </a>
+
+      <!-- Si está logueado -->
+      <div class="dropdown" th:if="${usuarioNombre != null}">
+        <a class="nav-link dropdown-toggle d-flex align-items-center user-dropdown text-white" href="#" role="button"
+          data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="bi bi-person-circle me-1"></i>
+          Hola , <strong th:text="${usuarioNombre}" class="username-text">Usuario</strong>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end custom-dropdown-menu">
+          <li>
+            <a class="dropdown-item d-flex align-items-center gap-2" th:href="@{/carrito}">
+              <i class="bi bi-cart3"></i> Ver Carrito
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item d-flex align-items-center gap-2" th:href="@{/logout}">
+              <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Botón del carrito -->
+      <div class="cart-icon position-relative ms-3">
+        <a href="#" onclick="toggleCart()" class="btn btn-outline-light position-relative">
+          <i class="bi bi-cart3" style="font-size: 1.4rem;"></i>
+          <span
+            class="cart-count badge bg-danger position-absolute top-0 start-100 translate-middle rounded-pill">0</span>
+        </a>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- MENÚ PRINCIPAL -->
+  <nav class="main-menu text-center">
+    <div class="dropdown">
+      <a href="#"><i class="bi bi-list"></i> CATEGORÍAS</a>
+      <div class="dropdown-content">
+        <a href="#">Computadoras</a>
+        <a href="#">Teclados</a>
+        <a href="#">Routers</a>
+        <a href="#">Almacenamiento</a>
+      </div>
+    </div>
+    <a href="#">COMPUTADORAS</a>
+    <a href="#">MARCAS</a>
+    <a href="#">MARCAS MÁS VENDIDAS</a>
+    <a href="#">TÉRMINOS</a>
+    <a href="#">MEDIOS DE PAGO</a>
+  </nav>
+
+
+
+
+
+  <div id="inicioCarrusel" class="carousel slide mb-5" data-bs-ride="carousel">
+    <div class="carousel-inner">
+      <div class="carousel-item active">
+        <img src="img/carrusel-a.jpg" class="d-block w-100" alt="Banner 1">
+      </div>
+      <div class="carousel-item">
+        <img src="img/carrusel-b.jpg" class="d-block w-100" alt="Banner 2">
+      </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#inicioCarrusel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Anterior</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#inicioCarrusel" data-bs-slide="next">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Siguiente</span>
+    </button>
+  </div>
+
+
+
+  <!-- Carrusel dentro de tu sección -->
+  <!-- productos-publico.html -->
+  <section class="container-fluid mb-5">
+    <div class="carousel-section">
+      <div class="carousel-header">
+        <h3>Computadoras</h3>
+        <div class="carousel-controls">
+          <button class="carousel-btn left" onclick="scrollCarousel('left', 'computerCarousel')">&#8592;</button>
+          <button class="carousel-btn right" onclick="scrollCarousel('right', 'computerCarousel')">&#8594;</button>
+        </div>
+      </div>
+
+      <div class="carousel-container" id="computerCarousel">
+        <div class="product-card" th:each="producto : ${computadoras}">
+          <!-- ✅ RUTA DE IMAGEN CORREGIDA -->
+          <img th:src="@{'/' + ${producto.imagen}}" th:alt="${producto.nombre}" class="product-image">
+
+          <h2 class="product-title" th:text="${producto.nombre}">Nombre</h2>
+          <p class="product-description" th:text="${producto.descripcion}">Descripción</p>
+
+          <div class="product-footer">
+            <span class="product-price" th:text="'S/' + ${producto.precio}">Precio</span>
+
+            <button class="add-button" th:attr="data-title=${producto.nombre},
+                 data-description=${producto.descripcion},
+                 data-price='S/' + ${producto.precio},
+                 data-img='/' + ${producto.imagen}">
+              Agregar
+            </button>
+
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Modal de producto -->
+  <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="productModalLabel">Detalles del producto</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body d-flex flex-column flex-md-row align-items-center">
+          <img id="modalProductImage" src="" alt="" class="img-fluid me-md-4 mb-3 mb-md-0" style="max-width: 250px;">
+          <div>
+            <h4 id="modalProductTitle"></h4>
+            <p id="modalProductDescription" class="text-muted"></p>
+            <h5 id="modalProductPrice" class="text-success"></h5>
+            <button class="btn btn-primary mt-3" id="confirmAddToCart">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <section class="container-fluid mb-5">
+    <div class="carousel-section">
+      <div class="carousel-header">
+        <h3>Teclados</h3>
+        <div class="carousel-controls">
+          <button class="carousel-btn left" onclick="scrollCarousel('left','keyboardCarousel')">&#8592;</button>
+          <button class="carousel-btn right" onclick="scrollCarousel('right', 'keyboardCarousel')">&#8594;</button>
+        </div>
+      </div>
+
+      <div class="carousel-container" id="keyboardCarousel">
+        <div class="product-card" th:each="producto : ${teclados}">
+          <img th:src="@{'/' + ${producto.imagen}}" th:alt="${producto.nombre}" class="product-image">
+
+          <h2 class="product-title" th:text="${producto.nombre}">Nombre</h2>
+          <p class="product-description" th:text="${producto.descripcion}">Descripción</p>
+
+          <div class="product-footer">
+            <span class="product-price" th:text="'S/' + ${producto.precio}">Precio</span>
+
+            <button class="add-button" th:attr="data-title=${producto.nombre},
+                     data-description=${producto.descripcion},
+                     data-price='S/' + ${producto.precio},
+                     data-img='/' + ${producto.imagen}">
+              Agregar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+
+  <section class="container-fluid mb-5">
+    <div class="carousel-section">
+      <div class="carousel-header">
+        <h3>Routers</h3>
+        <div class="carousel-controls">
+          <button class="carousel-btn left" onclick="scrollCarousel('left')">&#8592;</button>
+          <button class="carousel-btn right" onclick="scrollCarousel('right')">&#8594;</button>
+        </div>
+      </div>
+      <div class="carousel-container" id="productCarousel">
+
+        <div class="product-card">
+          <img src="img/mousegamer4.png" alt="Impresora" class="product-image">
+          <h2 class="product-title">Mouse Gamer Inalámbrico Logitech G305 Lightspeed negro black</h2>
+          <p class="product-description">Mouse inalámbrico para juegos LIGHTSPEED diseñado para un desempeño excelente
+            con las innovaciones tecnológicas más recientes</p>
+          <div class="product-footer">
+            <span class="product-price">S/169.99</span>
+            <button class="add-button" data-title="Mouse Gamer Inalámbrico Logitech G305 Lightspeed negro black"
+              data-description="Este mouse cuenta con un sensor HERO altamente preciso y estable, sin filtros, que funciona en un rango de 200 a 12,000 DPI. Su tecnología inalámbrica LIGHTSPEED ofrece una velocidad de respuesta de 1 ms. El sistema mecánico de tensión de botones, con botones separados, mejora la uniformidad y rapidez de los clics en los botones izquierdo y derecho, reduciendo el esfuerzo necesario, ideal para sesiones de juego intensas. Dispone de 6 botones programables, es ultraligero con un peso de 99 gramos y tiene una duración de batería de hasta 250 horas. Compatible con Mac, Windows 7 o posterior, y Chrome OS."
+              data-price="S/169.99" data-img="img/impresora.webp">Agregar</button>
+          </div>
+        </div>
+
+        <div class="product-card">
+          <img src="img/mousegamer2.png" alt="Impresora" class="product-image">
+          <h2 class="product-title">Mouse Gaming Logitech G203 RGB Lightsync</h2>
+          <p class="product-description">Cuenta con 6 botones programables, conexión alámbrica por USB, sensibilidad de
+            hasta 8000 DPI, pesa 85 gramos y presenta un diseño gamer.</p>
+          <div class="product-footer">
+            <span class="product-price">S/116.00</span>
+            <button class="add-button" data-title="Mouse Gaming Logitech G203 RGB Lightsync"
+              data-description="Este dispositivo cuenta con 6 botones programables y ofrece una precisión de hasta 8000 DPI. Su diseño gamer en color negro combina funcionalidad y estilo. Tiene un peso ligero de 85 gramos y se conecta mediante interfaz USB. No incluye conectividad Bluetooth ni es inalámbrico, garantizando una conexión estable y directa para un rendimiento óptimo."
+              data-price="S/116.00" data-img="img/impresora.webp">Agregar</button>
+          </div>
+        </div>
+
+        <div class="product-card">
+          <img src="img/impresora.webp" alt="Impresora" class="product-image">
+          <h2 class="product-title">Impresora Multifuncional Epson EcoTank L3210</h2>
+          <p class="product-description">La Impresora multifuncional 3 en 1 Epson EcoTank L3210 ofrece a las familias,
+            estudiantes y profesionales un costo de impresión ultra bajo, que te permite imprimir hasta 4.500 páginas en
+            negro o 7.500 páginas a color con cada juego de botellas de repuesto.</p>
+          <div class="product-footer">
+            <span class="product-price">S/999.00</span>
+            <button class="add-button" data-title="Impresora Multifuncional Epson EcoTank L3210"
+              data-description="La L3210 ofrece total confiabilidad gracias a la tecnología Heat-Free de Epson, además de una experiencia de recarga fácil, limpia y sin errores con la tecnología EcoFitTM, y un diseño de tanque frontal súper compacto que ocupa poco espacio y permite verificar fácilmente los niveles de tinta. Con una garantía limitada y extendida hasta de 2 años3, Epson lo respalda totalmente para que pueda imprimir sin cartuchos y sin preocupaciones."
+              data-price="S/999.00" data-img="img/impresora.webp">Agregar</button>
+          </div>
+        </div>
+
+        <div class="product-card">
+          <img src="img/impresora.webp" alt="Impresora" class="product-image">
+          <h2 class="product-title">Impresora Multifuncional Epson EcoTank L3210</h2>
+          <p class="product-description">La Impresora multifuncional 3 en 1 Epson EcoTank L3210 ofrece a las familias,
+            estudiantes y profesionales un costo de impresión ultra bajo, que te permite imprimir hasta 4.500 páginas en
+            negro o 7.500 páginas a color con cada juego de botellas de repuesto.</p>
+          <div class="product-footer">
+            <span class="product-price">S/999.00</span>
+            <button class="add-button" data-title="Impresora Multifuncional Epson EcoTank L3210"
+              data-description="La L3210 ofrece total confiabilidad gracias a la tecnología Heat-Free de Epson, además de una experiencia de recarga fácil, limpia y sin errores con la tecnología EcoFitTM, y un diseño de tanque frontal súper compacto que ocupa poco espacio y permite verificar fácilmente los niveles de tinta. Con una garantía limitada y extendida hasta de 2 años3, Epson lo respalda totalmente para que pueda imprimir sin cartuchos y sin preocupaciones."
+              data-price="S/999.00" data-img="img/impresora.webp">Agregar</button>
+          </div>
+        </div>
+
+        <div class="product-card">
+          <img src="img/impresora.webp" alt="Impresora" class="product-image">
+          <h2 class="product-title">Impresora Multifuncional Epson EcoTank L3210</h2>
+          <p class="product-description">La Impresora multifuncional 3 en 1 Epson EcoTank L3210 ofrece a las familias,
+            estudiantes y profesionales un costo de impresión ultra bajo, que te permite imprimir hasta 4.500 páginas en
+            negro o 7.500 páginas a color con cada juego de botellas de repuesto.</p>
+          <div class="product-footer">
+            <span class="product-price">S/999.00</span>
+            <button class="add-button" data-title="Impresora Multifuncional Epson EcoTank L3210"
+              data-description="La L3210 ofrece total confiabilidad gracias a la tecnología Heat-Free de Epson, además de una experiencia de recarga fácil, limpia y sin errores con la tecnología EcoFitTM, y un diseño de tanque frontal súper compacto que ocupa poco espacio y permite verificar fácilmente los niveles de tinta. Con una garantía limitada y extendida hasta de 2 años3, Epson lo respalda totalmente para que pueda imprimir sin cartuchos y sin preocupaciones."
+              data-price="S/999.00" data-img="img/impresora.webp">Agregar</button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="productModalLabel">Detalles del producto</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body d-flex flex-column flex-md-row align-items-center">
+          <img id="modalProductImage" src="" alt="" class="img-fluid me-md-4 mb-3 mb-md-0" style="max-width: 250px;">
+          <div>
+            <h4 id="modalProductTitle"></h4>
+            <p id="modalProductDescription" class="text-muted"></p>
+            <h5 id="modalProductPrice" class="text-success"></h5>
+            <button class="btn btn-primary mt-3" id="confirmAddToCart">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="container-fluid mb-5">
+    <div class="carousel-section">
+      <div class="carousel-header">
+        <h3>Routers</h3>
+        <div class="carousel-controls">
+          <button class="carousel-btn left" onclick="scrollCarousel('left')">&#8592;</button>
+          <button class="carousel-btn right" onclick="scrollCarousel('right')">&#8594;</button>
+        </div>
+      </div>
+      <div class="carousel-container" id="productCarousel">
+
+        <div class="product-card">
+          <img src="img/impresora.webp" alt="Impresora" class="product-image">
+          <h2 class="product-title">Impresora Multifuncional Epson EcoTank L3210</h2>
+          <p class="product-description">La Impresora multifuncional 3 en 1 Epson EcoTank L3210 ofrece a las familias,
+            estudiantes y profesionales un costo de impresión ultra bajo, que te permite imprimir hasta 4.500 páginas en
+            negro o 7.500 páginas a color con cada juego de botellas de repuesto.</p>
+          <div class="product-footer">
+            <span class="product-price">S/999.00</span>
+            <button class="add-button" data-title="Impresora Multifuncional Epson EcoTank L3210"
+              data-description="La L3210 ofrece total confiabilidad gracias a la tecnología Heat-Free de Epson, además de una experiencia de recarga fácil, limpia y sin errores con la tecnología EcoFitTM, y un diseño de tanque frontal súper compacto que ocupa poco espacio y permite verificar fácilmente los niveles de tinta. Con una garantía limitada y extendida hasta de 2 años3, Epson lo respalda totalmente para que pueda imprimir sin cartuchos y sin preocupaciones."
+              data-price="S/999.00" data-img="img/impresora.webp">Agregar</button>
+          </div>
+        </div>
+
+        <div class="product-card">
+          <img src="img/impresora.webp" alt="Impresora" class="product-image">
+          <h2 class="product-title">Impresora Multifuncional Epson EcoTank L3210</h2>
+          <p class="product-description">La Impresora multifuncional 3 en 1 Epson EcoTank L3210 ofrece a las familias,
+            estudiantes y profesionales un costo de impresión ultra bajo, que te permite imprimir hasta 4.500 páginas en
+            negro o 7.500 páginas a color con cada juego de botellas de repuesto.</p>
+          <div class="product-footer">
+            <span class="product-price">S/999.00</span>
+            <button class="add-button" data-title="Impresora Multifuncional Epson EcoTank L3210"
+              data-description="La L3210 ofrece total confiabilidad gracias a la tecnología Heat-Free de Epson, además de una experiencia de recarga fácil, limpia y sin errores con la tecnología EcoFitTM, y un diseño de tanque frontal súper compacto que ocupa poco espacio y permite verificar fácilmente los niveles de tinta. Con una garantía limitada y extendida hasta de 2 años3, Epson lo respalda totalmente para que pueda imprimir sin cartuchos y sin preocupaciones."
+              data-price="S/999.00" data-img="img/impresora.webp">Agregar</button>
+          </div>
+        </div>
+
+        <div class="product-card">
+          <img src="img/impresora.webp" alt="Impresora" class="product-image">
+          <h2 class="product-title">Impresora Multifuncional Epson EcoTank L3210</h2>
+          <p class="product-description">La Impresora multifuncional 3 en 1 Epson EcoTank L3210 ofrece a las familias,
+            estudiantes y profesionales un costo de impresión ultra bajo, que te permite imprimir hasta 4.500 páginas en
+            negro o 7.500 páginas a color con cada juego de botellas de repuesto.</p>
+          <div class="product-footer">
+            <span class="product-price">S/999.00</span>
+            <button class="add-button" data-title="Impresora Multifuncional Epson EcoTank L3210"
+              data-description="La L3210 ofrece total confiabilidad gracias a la tecnología Heat-Free de Epson, además de una experiencia de recarga fácil, limpia y sin errores con la tecnología EcoFitTM, y un diseño de tanque frontal súper compacto que ocupa poco espacio y permite verificar fácilmente los niveles de tinta. Con una garantía limitada y extendida hasta de 2 años3, Epson lo respalda totalmente para que pueda imprimir sin cartuchos y sin preocupaciones."
+              data-price="S/999.00" data-img="img/impresora.webp">Agregar</button>
+          </div>
+        </div>
+
+        <div class="product-card">
+          <img src="img/impresora.webp" alt="Impresora" class="product-image">
+          <h2 class="product-title">Impresora Multifuncional Epson EcoTank L3210</h2>
+          <p class="product-description">La Impresora multifuncional 3 en 1 Epson EcoTank L3210 ofrece a las familias,
+            estudiantes y profesionales un costo de impresión ultra bajo, que te permite imprimir hasta 4.500 páginas en
+            negro o 7.500 páginas a color con cada juego de botellas de repuesto.</p>
+          <div class="product-footer">
+            <span class="product-price">S/999.00</span>
+            <button class="add-button" data-title="Impresora Multifuncional Epson EcoTank L3210"
+              data-description="La L3210 ofrece total confiabilidad gracias a la tecnología Heat-Free de Epson, además de una experiencia de recarga fácil, limpia y sin errores con la tecnología EcoFitTM, y un diseño de tanque frontal súper compacto que ocupa poco espacio y permite verificar fácilmente los niveles de tinta. Con una garantía limitada y extendida hasta de 2 años3, Epson lo respalda totalmente para que pueda imprimir sin cartuchos y sin preocupaciones."
+              data-price="S/999.00" data-img="img/impresora.webp">Agregar</button>
+          </div>
+        </div>
+
+        <div class="product-card">
+          <img src="img/impresora.webp" alt="Impresora" class="product-image">
+          <h2 class="product-title">Impresora Multifuncional Epson EcoTank L3210</h2>
+          <p class="product-description">La Impresora multifuncional 3 en 1 Epson EcoTank L3210 ofrece a las familias,
+            estudiantes y profesionales un costo de impresión ultra bajo, que te permite imprimir hasta 4.500 páginas en
+            negro o 7.500 páginas a color con cada juego de botellas de repuesto.</p>
+          <div class="product-footer">
+            <span class="product-price">S/999.00</span>
+            <button class="add-button" data-title="Impresora Multifuncional Epson EcoTank L3210"
+              data-description="La L3210 ofrece total confiabilidad gracias a la tecnología Heat-Free de Epson, además de una experiencia de recarga fácil, limpia y sin errores con la tecnología EcoFitTM, y un diseño de tanque frontal súper compacto que ocupa poco espacio y permite verificar fácilmente los niveles de tinta. Con una garantía limitada y extendida hasta de 2 años3, Epson lo respalda totalmente para que pueda imprimir sin cartuchos y sin preocupaciones."
+              data-price="S/999.00" data-img="img/impresora.webp">Agregar</button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <div class="modal fade" id="productModal" tabindex="-1" aria-labelledby="productModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="productModalLabel">Detalles del producto</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body d-flex flex-column flex-md-row align-items-center">
+          <img id="modalProductImage" src="" alt="" class="img-fluid me-md-4 mb-3 mb-md-0" style="max-width: 250px;">
+          <div>
+            <h4 id="modalProductTitle"></h4>
+            <p id="modalProductDescription" class="text-muted"></p>
+            <h5 id="modalProductPrice" class="text-success"></h5>
+            <button class="btn btn-primary mt-3" id="confirmAddToCart">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="container my-7">
+    <img src="img/anuncio gamer.png" alt="Anuncio Importec" class="img-fluid w-100">
+  </section>
+
+
+
+
+
+  <footer class="footer-custom bg-dark text-white pt-4 mt-5">
+    <div class="container">
+
+      <!-- Redes Sociales -->
+      <div class="d-flex justify-content-center mb-4">
+        <a href="https://facebook.com" target="_blank" class="me-3 social-icon">
+          <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" width="28" alt="Facebook">
+        </a>
+        <a href="https://instagram.com" target="_blank" class="me-3 social-icon">
+          <img src="https://cdn-icons-png.flaticon.com/512/1384/1384063.png" width="28" alt="Instagram">
+        </a>
+        <a href="https://tiktok.com" target="_blank" class="me-3 social-icon">
+          <img src="https://cdn-icons-png.flaticon.com/512/3046/3046121.png" width="28" alt="TikTok">
+        </a>
+        <a href="https://wa.me/51999888777" target="_blank" class="social-icon">
+          <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" width="28" alt="WhatsApp">
+        </a>
+      </div>
+
+      <!-- Enlaces en columnas -->
+      <div class="row text-center text-md-start">
+        <div class="col-12 col-md-3 mb-3">
+          <a href="acerca.html" class="footer-link d-block mb-2">ACERCA DE</a>
+          <a href="contacto.html" class="footer-link d-block mb-2">CONTACTO</a>
+          <a href="empleo.html" class="footer-link d-block mb-2">EMPLEO</a>
+          <a href="lab-socio-desarrollador.html" class="footer-link d-block mb-2">LAB DE SOCIO DESARROLLADOR</a>
+        </div>
+        <div class="col-12 col-md-3 mb-3">
+          <a href="privacidad.html" class="footer-link d-block mb-2">Política de privacidad</a>
+          <a href="cookies.html" class="footer-link d-block mb-2">CONFIGURACIÓN DE COOKIES</a>
+          <a href="mapa.html" class="footer-link d-block mb-2">MAPA DEL SITIO</a>
+          <a href="inversores.html" class="footer-link d-block mb-2">INVERSORES</a>
+        </div>
+        <div class="col-12 col-md-3 mb-3">
+          <a href="terminos.html" class="footer-link d-block mb-2">TÉRMINOS DE USO</a>
+          <a href="sostenibilidad.html" class="footer-link d-block mb-2">SOSTENIBILIDAD</a>
+          <a href="reciclaje.html" class="footer-link d-block mb-2">Reciclaje</a>
+        </div>
+        <div class="col-12 col-md-3 mb-3">
+          <a href="prensa.html" class="footer-link d-block mb-2">PRENSA</a>
+          <a href="preferencias-email.html" class="footer-link d-block mb-2">PREFERENCIAS DE CORREO ELECTRÓNICO</a>
+          <a href="registro-email.html" class="footer-link d-block mb-2">PÁGINA DE INSCRIPCIÓN POR CORREO
+            ELECTRÓNICO</a>
+        </div>
+      </div>
+
+      <!-- Derechos reservados -->
+      <div class="text-center mt-4 border-top border-secondary pt-3">
+        <p class="mb-0 footer-text">&copy; 2025 Importec. Todos los derechos reservados.</p>
+      </div>
+
+    </div>
+  </footer>
+  <!-- Carrito flotante lateral -->
+  <div id="floatingCart" class="floating-cart rounded-4 shadow-lg">
+    <div class="cart-header d-flex justify-content-between align-items-center p-3 border-bottom cart-header-bg">
+      <h5 class="mb-0 text-white d-flex align-items-center">
+        <i class="bi bi-cart3 me-2"></i> Carrito
+      </h5>
+      <button onclick="toggleCart(false)" class="btn-close btn-close-white" aria-label="Cerrar carrito"></button>
+    </div>
+    <div id="cartItems" class="cart-items p-3 bg-dark text-white"></div>
+    <div class="cart-summary p-3 border-top bg-dark text-white">
+      <p class="mb-1">Subtotal: <strong id="cartSubtotal">S/0.00</strong></p>
+      <p class="mb-1">Descuento: <strong id="cartDiscount">S/0.00</strong></p>
+      <p>Total: <strong id="cartTotal">S/0.00</strong></p>
+      <div class="d-grid gap-2 mt-3">
+        <button class="btn btn-outline-primary" onclick="location.href='/carrito'">Ir al carrito</button>
+
+        <button class="btn btn-success">Comprar ahora</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="emptyCartModal" tabindex="-1" aria-labelledby="emptyCartModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-empty-cart">
+      <div class="modal-content text-center">
+        <div class="modal-header bg-white text-dark rounded-top border-bottom">
+          <h5 class="modal-title fw-bold" id="emptyCartModalLabel">
+            <i class="bi bi-exclamation-circle me-2"></i> Carrito Vacío
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar aviso"></button>
+        </div>
+        <div class="modal-body bg-white text-dark">
+          <p class="mb-0">No hay productos en el carrito.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN/REGISTRO -->
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <ul class="nav nav-tabs card-header-tabs" role="tablist">
+            <li class="nav-item">
+              <button class="nav-link active" id="login-tab" data-bs-toggle="tab" data-bs-target="#login"
+                type="button">Iniciar Sesión</button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link" id="register-tab" data-bs-toggle="tab" data-bs-target="#register"
+                type="button">Registrarse</button>
+            </li>
+          </ul>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+
+        <div class="modal-body tab-content">
+          <!-- Login -->
+          <div class="tab-pane fade show active" id="login" role="tabpanel">
+            <div th:if="${errorLogin}" class="alert alert-danger" th:text="${errorLogin}"></div>
+            <form th:action="@{/auth/login}" method="post">
+              <div class="mb-3">
+                <label for="correo" class="form-label">Correo electrónico</label>
+                <input type="email" class="form-control" id="correo" name="correo" required>
+              </div>
+              <div class="mb-3">
+                <label for="password" class="form-label">Contraseña</label>
+                <input type="password" class="form-control" id="password" name="password" required>
+              </div>
+              <button type="submit" class="btn btn-orange w-100">Entrar</button>
+            </form>
+          </div>
+
+          <!-- Registro -->
+          <div class="tab-pane fade" id="register" role="tabpanel">
+            <div th:if="${mensajeRegistro}" class="alert alert-success" th:text="${mensajeRegistro}"></div>
+            <div th:if="${errorRegistro}" class="alert alert-danger" th:text="${errorRegistro}"></div>
+            <form th:action="@{/auth/register}" th:object="${usuario}" method="post">
+
+              <div class="mb-2">
+                <input type="text" th:field="*{nombre}" class="form-control" placeholder="Nombre">
+                <div th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}" class="text-danger small"></div>
+              </div>
+
+              <div class="mb-2">
+                <input type="text" th:field="*{apellido}" class="form-control" placeholder="Apellido">
+                <div th:if="${#fields.hasErrors('apellido')}" th:errors="*{apellido}" class="text-danger small"></div>
+              </div>
+
+              <div class="mb-2">
+                <input type="email" th:field="*{correo}" class="form-control" placeholder="Correo electrónico">
+                <div th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}" class="text-danger small"></div>
+              </div>
+
+              <div class="mb-2">
+                <input type="tel" th:field="*{telefono}" class="form-control" placeholder="Teléfono">
+                <div th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}" class="text-danger small"></div>
+              </div>
+
+              <div class="mb-2">
+                <input type="text" th:field="*{direccion}" class="form-control" placeholder="Dirección">
+                <div th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}" class="text-danger small"></div>
+              </div>
+
+              <div class="mb-2">
+                <input type="password" th:field="*{password}" class="form-control" placeholder="Contraseña">
+                <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-danger small"></div>
+              </div>
+
+              <!-- Campo oculto para asignar rol por defecto -->
+              <input type="hidden" th:field="*{rol}" value="USUARIO" />
+
+              <button type="submit" class="btn btn-orange w-100">Registrarse</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mostrar automáticamente el modal si hay mensajes -->
+  <script th:if="${errorLogin != null or errorRegistro != null or mensajeRegistro != null}">
+    var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+    loginModal.show();
+  </script>
+
+  <!-- Bootstrap -->
+
+  <!-- Bootstrap JS bundle (necesario para modales) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- JS para búsqueda (si lo usas) -->
+  <script th:src="@{/js/busqueda-productos.js}"></script>
+
+  <!-- JS principal del carrito -->
+  <script th:src="@{/js/productos.js}"></script>
+</body>
+
+</html>
+

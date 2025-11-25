@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrito de Compras</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+</head>
+<body class="bg-light">
+
+<!-- HEADER SIN BARRA DE BÚSQUEDA -->
+<header class="top-navbar navbar-custom d-flex justify-content-between align-items-center px-3 py-2 bg-dark">
+  <a th:href="@{/productos}" class="logo d-flex align-items-center text-decoration-none">
+    <img src="img/logoportada2.png" alt="Logo Importec" class="logo-img" style="height: 50px">
+  </a>
+
+  <div class="d-flex align-items-center">
+    <a class="nav-link d-flex align-items-center text-white" href="#" data-bs-toggle="modal" data-bs-target="#loginModal" th:if="${usuarioNombre == null}">
+      <i class="bi bi-person me-1"></i> Iniciar Sesión
+    </a>
+    <div class="dropdown" th:if="${usuarioNombre != null}">
+      <a class="nav-link dropdown-toggle d-flex align-items-center user-dropdown text-white" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-person-circle me-1"></i> Hola, <strong th:text="${usuarioNombre}" class="username-text">Usuario</strong>
+      </a>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" th:href="@{/carrito}"><i class="bi bi-cart3"></i> Ver Carrito</a></li>
+        <li><a class="dropdown-item" th:href="@{/logout}"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</a></li>
+      </ul>
+    </div>
+    <div class="cart-icon position-relative ms-3">
+      <a href="#" onclick="toggleCart()" class="btn btn-outline-light position-relative">
+        <i class="bi bi-cart3" style="font-size: 1.4rem;"></i>
+        <span class="cart-count badge bg-danger position-absolute top-0 start-100 translate-middle rounded-pill" th:text="${carrito.size()}">0</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- CONTENIDO PRINCIPAL -->
+<div class="container my-5">
+  <div class="row">
+    <!-- Tabla del carrito -->
+    <div class="col-lg-8 mb-4">
+      <h4 class="mb-3">Tu Carrito</h4>
+      <table class="table table-bordered" th:if="${carrito != null and !carrito.isEmpty()}">
+        <thead class="table-dark">
+          <tr>
+            <th>Producto</th>
+            <th>Precio</th>
+            <th>Cantidad</th>
+            <th>Total</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="item : ${carrito}">
+            <td th:text="${item.nombre}"></td>
+            <td th:text="'S/ ' + ${item.precio}"></td>
+            <td>
+              <input type="number" min="1" class="form-control" th:value="${item.cantidad}" th:name="cantidad_ + ${item.id}">
+            </td>
+            <td th:text="'S/ ' + ${item.total}"></td>
+            <td class="text-center">
+              <form th:action="@{/carrito/eliminar}" method="post">
+                <input type="hidden" th:name="id" th:value="${item.id}" />
+                <button class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div th:if="${carrito == null or carrito.isEmpty()}" class="alert alert-warning text-center">
+        No hay productos en tu carrito.
+      </div>
+    </div>
+
+    <!-- Resumen de compra -->
+    <div class="col-lg-4" th:if="${carrito != null and !carrito.isEmpty()}">
+      <div class="card">
+        <div class="card-header bg-dark text-white">
+          <h5 class="mb-0">Generar Compra</h5>
+        </div>
+        <div class="card-body">
+          <p><strong>Subtotal:</strong> <span th:text="'S/ ' + ${subtotal}">S/ 0.00</span></p>
+          <p><strong>Descuento:</strong> <span>S/ 0.00</span></p>
+          <p><strong>IGV:</strong> <span>S/ 7.20</span></p>
+          <p><strong>Total a Pagar:</strong> <span th:text="'S/ ' + ${total}">S/ 0.00</span></p>
+          <p><strong>Fecha:</strong> <span th:text="${#dates.format(fechaHoy, 'dd/MM/yyyy')}"></span></p>
+          <button class="btn btn-success w-100 mt-3">Generar Compra</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+

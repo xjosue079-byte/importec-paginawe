@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Boleta de Compra</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .boleta-container {
+      max-width: 700px;
+      margin: auto;
+      padding: 30px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      background-color: #fff;
+    }
+
+    .logo {
+      width: 150px;
+      height: auto;
+      display: block;
+      margin: 0 auto 20px;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: white !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light">
+
+  <div class="boleta-container bg-white">
+    <!-- Logo -->
+    <img src="/img/logoportada2.png" alt="Logo del negocio" class="logo" />
+
+    <!-- Título -->
+    <h3 class="text-center mb-4">Boleta de Compra</h3>
+
+    <!-- Datos del cliente -->
+    <p><strong>Cliente:</strong> <span th:text="${nombreCliente}">Juan Romero</span></p>
+    <p><strong>Fecha:</strong> <span th:text="${#temporals.format(fechaCompra, 'dd/MM/yyyy')}">24/07/2025</span></p>
+
+    <!-- Tabla de productos -->
+    <table class="table table-bordered mt-4">
+      <thead class="table-secondary">
+        <tr>
+          <th>#</th>
+          <th>Producto</th>
+          <th>Descripción</th>
+          <th>Precio</th>
+          <th>Cantidad</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="producto, stat : ${productos}">
+          <td th:text="${stat.count}">1</td>
+          <td th:text="${producto.nombre}">Producto</td>
+          <td th:text="${producto.descripcion}">—</td>
+          <td th:text="'S/. ' + ${#numbers.formatDecimal(producto.precio, 2, 2)}">S/. 0.00</td>
+          <td th:text="${producto.cantidad}">1</td>
+          <td th:text="'S/. ' + ${#numbers.formatDecimal(producto.precio * producto.cantidad, 2, 2)}">S/. 0.00</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Totales -->
+    <div class="text-end mt-3">
+      <p><strong>Subtotal:</strong> <span th:text="'S/. ' + ${#numbers.formatDecimal(subtotal, 2, 2)}">S/. 0.00</span></p>
+      <p><strong>Descuento:</strong> <span th:text="'S/. ' + ${#numbers.formatDecimal(descuento, 2, 2)}">S/. 0.00</span></p>
+      <p><strong>IGV:</strong> <span th:text="'S/. ' + ${#numbers.formatDecimal(igv, 2, 2)}">S/. 0.00</span></p>
+      <h4><strong>Total Pagado:</strong> <span th:text="'S/. ' + ${#numbers.formatDecimal(totalPagar, 2, 2)}">S/. 0.00</span></h4>
+    </div>
+
+    <!-- Botones (no se imprimen) -->
+    <div class="text-center mt-4 no-print">
+      <button class="btn btn-primary me-2" onclick="window.print()">Imprimir Boleta</button>
+
+      <form th:action="@{/finalizar-compra}" method="post" class="d-inline">
+        <input type="hidden" name="cliente" th:value="${nombres}">
+        <button type="submit" class="btn btn-success">Terminar Proceso</button>
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>
+

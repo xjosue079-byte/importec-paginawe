@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Importec - Tecnología y Gaming</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- CSS Local -->
+  <link rel="stylesheet" th:href="@{/css/styles.css}" />
+
+  <!-- JS Local -->
+  <script th:src="@{/js/index.js}" defer></script>
+</head>
+
+<body>
+
+  <header class="navbar navbar-expand-lg navbar-custom shadow-sm px-4">
+    <div class="container">
+      <!-- Logo con dropdown -->
+      <div class="dropdown" th:if="${usuarioNombre != null}">
+        <a class="navbar-brand dropdown-toggle d-flex align-items-center" href="#" role="button"
+          data-bs-toggle="dropdown" aria-expanded="false">
+          <img src="/img/logoportada2.png" alt="Logo Importec" class="logo-img">
+        </a>
+
+        <ul class="dropdown-menu">
+          <li th:if="${usuarioRol == 'ADMIN'}">
+            <a class="dropdown-item" th:href="@{/admin/usuarios}">Usuarios</a>
+          </li>
+          <li th:if="${usuarioRol == 'USUARIO'}">
+            <a class="dropdown-item" th:href="@{/usuario/perfil}">Mi Perfil</a>
+          </li>
+
+          <li th:if="${usuarioRol == 'ADMIN'}">
+            <a class="dropdown-item" th:href="@{/admin/productos}">Productos</a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Logo normal si NO está logueado -->
+      <a class="navbar-brand" th:href="@{/}" th:if="${usuarioNombre == null}">
+        <img src="/img/logoportada2.png" alt="Logo Importec" class="logo-img">
+      </a>
+
+      <!-- Botón menú responsive -->
+      <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse"
+        data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Menú principal -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center text-center">
+          <li class="nav-item"><a class="nav-link nav-hover" th:href="@{/nosotros}">Nosotros</a></li>
+          <li class="nav-item"><a class="nav-link nav-hover" th:href="@{/productos}">Productos</a></li>
+          <li class="nav-item"><a class="nav-link nav-hover" th:href="@{/contacto}">Contacto</a></li>
+
+          <!-- Botón login si NO está logueado -->
+          <li class="nav-item" th:if="${usuarioNombre == null}">
+            <a class="nav-link nav-hover btn-login d-flex align-items-center justify-content-center" href="#"
+              data-bs-toggle="modal" data-bs-target="#loginModal">
+              <img src="https://cdn-icons-png.flaticon.com/512/747/747376.png" alt="user" width="20" class="me-1">
+              Iniciar Sesión
+            </a>
+          </li>
+
+          <!-- Menú usuario si está logueado -->
+          <li class="nav-item dropdown" th:if="${usuarioNombre != null}">
+            <a class="nav-link dropdown-toggle d-flex align-items-center justify-content-center" href="#" role="button"
+              data-bs-toggle="dropdown" aria-expanded="false">
+              <img src="https://cdn-icons-png.flaticon.com/512/747/747376.png" width="20" class="me-1">
+              Hola, <strong th:text="${usuarioNombre}">Usuario</strong>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" th:href="@{/carrito}">Ver Carrito</a></li>
+              <li><a class="dropdown-item" th:href="@{/logout}">Cerrar Sesión</a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+
+  <!-- MODAL LOGIN/REGISTRO -->
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+
+        <div class="modal-header">
+          <ul class="nav nav-tabs card-header-tabs" role="tablist">
+            <li class="nav-item">
+              <button class="nav-link active" id="login-tab" data-bs-toggle="tab" data-bs-target="#login"
+                type="button">Iniciar Sesión</button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link" id="register-tab" data-bs-toggle="tab" data-bs-target="#register"
+                type="button">Registrarse</button>
+            </li>
+          </ul>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+
+        <div class="modal-body tab-content">
+          <!-- Login -->
+          <div class="tab-pane fade show active" id="login" role="tabpanel">
+            <div th:if="${errorLogin}" class="alert alert-danger" th:text="${errorLogin}"></div>
+            <form th:action="@{/auth/login}" method="post">
+              <div class="mb-3">
+                <label for="correo" class="form-label">Correo electrónico</label>
+                <input type="email" class="form-control" id="correo" name="correo" required>
+              </div>
+              <div class="mb-3">
+                <label for="password" class="form-label">Contraseña</label>
+                <input type="password" class="form-control" id="password" name="password" required>
+              </div>
+              <button type="submit" class="btn btn-orange w-100">Entrar</button>
+            </form>
+          </div>
+
+          <!-- Registro -->
+          <div class="tab-pane fade" id="register" role="tabpanel">
+            <div th:if="${mensajeRegistro}" class="alert alert-success" th:text="${mensajeRegistro}"></div>
+            <div th:if="${errorRegistro}" class="alert alert-danger" th:text="${errorRegistro}"></div>
+            <form th:action="@{/auth/register}" th:object="${usuario}" method="post">
+
+              <div class="mb-2">
+                <input type="text" th:field="*{nombre}" class="form-control" placeholder="Nombre">
+                <div th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}" class="text-danger small"></div>
+              </div>
+
+              <div class="mb-2">
+                <input type="text" th:field="*{apellido}" class="form-control" placeholder="Apellido">
+                <div th:if="${#fields.hasErrors('apellido')}" th:errors="*{apellido}" class="text-danger small"></div>
+              </div>
+
+              <div class="mb-2">
+                <input type="email" th:field="*{correo}" class="form-control" placeholder="Correo electrónico">
+                <div th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}" class="text-danger small"></div>
+              </div>
+
+              <div class="mb-2">
+                <input type="tel" th:field="*{telefono}" class="form-control" placeholder="Teléfono">
+                <div th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}" class="text-danger small"></div>
+              </div>
+
+              <div class="mb-2">
+                <input type="text" th:field="*{direccion}" class="form-control" placeholder="Dirección">
+                <div th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}" class="text-danger small"></div>
+              </div>
+
+              <div class="mb-2">
+                <input type="password" th:field="*{password}" class="form-control" placeholder="Contraseña">
+                <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-danger small"></div>
+              </div>
+
+              <!-- Campo oculto para asignar rol por defecto -->
+              <input type="hidden" th:field="*{rol}" value="USUARIO" />
+
+              <button type="submit" class="btn btn-blue w-100">Registrarse</button>
+            </form>
+          </div>
+        </div>
+
+
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- Script para abrir modal automáticamente si hay error o mensaje -->
+  <script th:if="${errorLogin != null or errorRegistro != null or mensajeRegistro != null}">
+    document.addEventListener('DOMContentLoaded', function () {
+      var loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+      loginModal.show();
+    });
+  </script>
+
+
+  <!-- Bootstrap JS -->
+  <!-- Carrusel de Portada -->
+  <div id="carruselPortada" class="carousel slide w-70 vh-60" data-bs-ride="carousel">
+
+    <div class="carousel-inner">
+      <div class="carousel-item active">
+        <img src="img/carrusel1.jpg" class="d-block w-70 h-70 object-fit-cover" alt="Imagen carrusel">
+
+      </div>
+      <div class="carousel-item">
+        <img src="img/carrusel2.jpg" class="d-block w-70 h-70 object-fit-cover" alt="Imagen carrusel">
+
+      </div>
+      <div class="carousel-item">
+        <img src="img/carrusel3.jpg" class="d-block w-70 h-70 object-fit-cover" alt="Imagen carrusel">
+
+      </div>
+      <div class="carousel-item">
+        <img src="img/carrusel4.png" class="d-block w-70 h-70 object-fit-cover" alt="Imagen carrusel">
+
+      </div>
+      <div class="carousel-item">
+        <img src="img/carrusel5.png" class="d-block w-70 h-70 object-fit-cover" alt="Imagen carrusel">
+
+      </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#carruselPortada" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon" aria-hidden="true" style="filter: drop-shadow(0 0 5px #00c3ff);"></span>
+      <span class="visually-hidden">Anterior</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#carruselPortada" data-bs-slide="next">
+      <span class="carousel-control-next-icon" aria-hidden="true" style="filter: drop-shadow(0 0 5px #00c3ff);"></span>
+      <span class="visually-hidden">Siguiente</span>
+    </button>
+  </div>
+
+  <section class="container my-5">
+    <div class="row text-center cards-info justify-content-center">
+
+      <!-- Garantía -->
+      <div class="col-md-3 mb-4">
+        <div class="card info-card-white h-100">
+          <div class="card-body d-flex flex-column align-items-center">
+            <img src="img/garantia.png" alt="Garantía" class="icon-img">
+            <p class="card-text mt-3">Garantía en todos nuestros productos</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Experiencia -->
+      <div class="col-md-3 mb-4">
+        <div class="card info-card-white h-100">
+
+          <div class="card-body d-flex flex-column align-items-center">
+            <img src="img/experiencia.jpg" alt="Experiencia" class="icon-img">
+            <p class="card-text mt-3">Más de 33 años ofreciendo los mejores equipos de cómputo</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Asesoría -->
+      <div class="col-md-3 mb-4">
+        <div class="card info-card-white h-100">
+
+          <div class="card-body d-flex flex-column align-items-center">
+            <img src="img/asesoria.png" alt="Asesoría" class="icon-img">
+            <p class="card-text mt-3">Contamos con asesoría especializada</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Soporte técnico -->
+      <div class="col-md-3 mb-4">
+        <div class="card info-card-white h-100">
+
+          <div class="card-body d-flex flex-column align-items-center">
+            <img src="img/soporte.jpg" alt="Soporte técnico" class="icon-img">
+            <p class="card-text mt-3">Soporte técnico y atención al cliente</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="container my-5">
+    <div class="row align-items-center">
+      <!-- Texto con botones -->
+      <div class="col-md-6 mb-4 mb-md-0">
+        <div class="bg-dark text-white p-4 rounded">
+          <div class="d-flex align-items-center mb-3">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="rounded-circle me-2" width="40"
+              alt="Asesor">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135789.png" class="rounded-circle me-2" width="40"
+              alt="Asesor">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135823.png" class="rounded-circle me-2" width="40"
+              alt="Asesor">
+            <span class="badge bg-danger ms-2 me-2">100%</span>
+            <span class="text-warning">★★★★★ Atención personalizada</span>
+          </div>
+          <h2 class="mb-4">¡Ofertas y promociones imperdibles en laptops y computadoras!</h2>
+          <div class="d-flex gap-3">
+            <a href="#" class="btn btn-gamer">Laptops</a>
+            <a href="#" class="btn btn-dark">Computadoras</a>
+          </div>
+        </div>
+      </div>
+      <!-- Video a la derecha -->
+      <div class="col-md-6 d-flex justify-content-center">
+
+      </div>
+    </div>
+  </section>
+
+
+
+
+  <section id="productos-nuevos" class="container text-center my-5 nuevos-productos">
+    <h2 class="mb-4">Lo más nuevo</h2>
+    <div id="carouselProductosNuevos" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-inner">
+
+        <!-- Primer slide (3 productos) -->
+        <div class="carousel-item active">
+          <div class="row justify-content-center">
+
+            <!-- Producto 1 -->
+            <div class="col-lg-4 col-md-6 mb-2">
+              <div class="card product-card shadow-sm borde-oscuro position-relative">
+                <img src="img/tecladologitech2.png" class="card-img-top" alt="Teclado Gamer Logitech">
+                <div class="card-body">
+                  <h5 class="card-title">Teclado Gamer Marca Logitech G213 Prodigy Con Iluminación RGB, Black, Alámbrico
+                    - USB</h5>
+                  <p class="card-text small">Teclado con 109 teclas full rollover y diseño anti salpicaduras, en idioma
+                    inglés. Compatible con Windows 7 y versiones posteriores. Color negro, con switches tipo Rubber Dome
+                    de membrana.</p>
+                  <div class="price-container"><strong>Precio: S/ 260.00</strong></div>
+                  <a href="#" class="btn btn-gamer">Ver Producto</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Producto 2 -->
+            <div class="col-lg-4 col-md-6 mb-2">
+              <div class="card product-card shadow-sm borde-oscuro position-relative">
+                <img src="img/audifono2.png" class="card-img-top" alt="Auriculares Gamer Logitech">
+                <div class="card-body">
+                  <h5 class="card-title">Auriculares Gamer Logitech G433 - Wired 7.1, con Microfono, Conexión USB, Color
+                    Negro</h5>
+                  <p class="card-text small">Longitud de 2 metros y conectividad alámbrica. Material de microfibra,
+                    frecuencia de 20 Hz a 20 kHz, interfaz Jack 3.5 mm y micrófono unidireccional cardioide. Sin
+                    iluminación.</p>
+                  <div class="price-container"><strong>Precio: S/ 313.00</strong></div>
+                  <a href="#" class="btn btn-gamer">Ver Producto</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Producto 3 -->
+            <div class="col-lg-4 col-md-6 mb-2">
+              <div class="card product-card shadow-sm borde-oscuro position-relative">
+                <img src="img/mousegamer2.png" class="card-img-top" alt="Mouse Gaming Logitech">
+                <div class="card-body">
+                  <h5 class="card-title">Mouse Gaming Logitech G203 RGB Lightsync</h5>
+                  <p class="card-text small">Cuenta con 6 botones programables, conexión alámbrica por USB, sensibilidad
+                    de hasta 8000 DPI, pesa 85 gramos y presenta un diseño gamer.</p>
+                  <div class="price-container"><strong>Precio: S/ 116.00</strong></div>
+                  <a href="#" class="btn btn-gamer">Ver Producto</a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Segundo slide (otros 3 productos) -->
+        <div class="carousel-item">
+          <div class="row justify-content-center">
+
+            <!-- Producto 4 -->
+            <div class="col-lg-4 col-md-6 mb-2">
+              <div class="card product-card shadow-sm borde-oscuro position-relative">
+                <img src="img/impresora2.png" class="card-img-top" alt="Impresora Epson">
+                <div class="card-body">
+                  <h5 class="card-title">Impresora Multifuncional Epson L6270, Imprime, Copia, Escanea, Dúplex, ADF,
+                    Wifi, LAN, USB</h5>
+                  <p class="card-text small">Velocidad máxima: 6 ppm color, 13 ppm negro; resolución 600 ppp.
+                    Conectividad USB 2.0, Wifi y Bluetooth LE. Procesador 800 MHz, memoria 128 MB. Entrada 250 hojas,
+                    salida 251 hojas. Tamaños A4, A5, A6.</p>
+                  <div class="price-container"><strong>Precio: S/ 1569.00</strong></div>
+                  <a href="#" class="btn btn-gamer">Ver Producto</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Producto 5 -->
+            <div class="col-lg-4 col-md-6 mb-2">
+              <div class="card product-card shadow-sm borde-oscuro position-relative">
+                <img src="img/tecladologitech3.png" class="card-img-top" alt="Teclado Mecánico Micronics">
+                <div class="card-body">
+                  <h5 class="card-title">Teclado Mecanico Micronics Kratoss Fk1008 - Iluminación LED RGB, 12 Teclas con
+                    Funciones</h5>
+                  <p class="card-text small">Teclado antighosting, estructura de aluminio, cable nylon trenzado
+                    antiinterferencias, conexión alámbrica, compatible con Windows y otros sistemas.</p>
+                  <div class="price-container"><strong>Precio: S/ 169.00</strong></div>
+                  <a href="#" class="btn btn-gamer">Ver Producto</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Producto 6 -->
+            <div class="col-lg-4 col-md-6 mb-2">
+              <div class="card product-card shadow-sm borde-oscuro position-relative">
+                <img src="img/tarjetavideo.png" class="card-img-top" alt="Tarjeta de Video Galax">
+                <div class="card-body">
+                  <h5 class="card-title">Tarjeta de Video Galax Geforce GTX 1650 EX 4GB DDR6 Ex Plus (1-CLICK OC), 128
+                    Bits, PCI-E</h5>
+                  <p class="card-text small">Velocidad de 1500 MHz con soporte para hasta 3 monitores mediante
+                    conectores DP 1.4, HDMI 2.0b y DVI-D. Refrigeración por ventilador, núcleo NVIDIA Turing TU117.
+                    Potencia máxima de 90W, requiere mínimo 300W en el sistema.</p>
+                  <div class="price-container"><strong>Precio: S/ 649.00</strong></div>
+                  <a href="#" class="btn btn-gamer">Ver Producto</a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Controles -->
+      <button class="carousel-control-prev" type="button" data-bs-target="#carouselProductosNuevos"
+        data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Anterior</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#carouselProductosNuevos"
+        data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Siguiente</span>
+      </button>
+
+    </div>
+  </section>
+
+  <section class="container my-5">
+    <img src="img/anuncio.jpg" alt="Anuncio Importec" class="img-fluid w-100">
+  </section>
+
+  <section id="productos-masvendidos" class="container text-center my-5">
+    <h2 class="mb-4">Lo más vendido</h2>
+    <div id="carouselProductosVendidos" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-inner">
+
+        <!-- Primer slide (3 productos) -->
+        <div class="carousel-item active">
+          <div class="row justify-content-center">
+
+            <!-- Producto 1 -->
+            <div class="col-lg-4 col-md-6 mb-2">
+              <div class="card product-card shadow-sm borde-oscuro position-relative">
+                <div class="discount-label">50% Dscto</div>
+                <img src="img/monitor-b.png" class="card-img-top" alt="Monitor Gamer">
+                <div class="card-body">
+                  <h5 class="card-title">Monitor GAMER Teros TE-2731S</h5>
+                  <p class="card-text small">Monitor curvo de 27", Full HD, panel VA, FreeSync, 100Hz, 5ms de respuesta
+                    y entrada HDMI.</p>
+                  <div class="price-container"><strong>Precio: S/ 470.00</strong></div>
+                  <div class="old-price"><s>Antes: S/ 255.00</s></div>
+                  <a href="#" class="btn btn-gamer">Ver Producto</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Producto 2 -->
+            <div class="col-lg-4 col-md-6 mb-2">
+              <div class="card product-card shadow-sm borde-oscuro position-relative">
+                <div class="discount-label">50% Dscto</div>
+                <img src="img/impresora.webp" class="card-img-top" alt="Impresora Epson">
+                <div class="card-body">
+                  <h5 class="card-title">Impresora Epson EcoTank L3210</h5>
+                  <p class="card-text small">Multifuncional 3 en 1 con impresión ultra económica. Rinde hasta 4,500
+                    páginas en negro o 7,500 a color por juego de botellas.</p>
+                  <div class="price-container"><strong>Precio: S/ 999.00</strong></div>
+                  <div class="old-price"><s>Antes: S/ 1036.00</s></div>
+                  <a href="#" class="btn btn-gamer">Ver Producto</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Producto 3 -->
+            <div class="col-lg-4 col-md-6 mb-2">
+              <div class="card product-card shadow-sm borde-oscuro position-relative">
+                <div class="discount-label">50% Dscto</div>
+                <img src="img/teclado-logitech.png" class="card-img-top" alt="Teclado Logitech">
+                <div class="card-body">
+                  <h5 class="card-title">Teclado Logitech G515 TKL</h5>
+                  <p class="card-text small">Mecánico tenkeyless con switches GL Tactile y retroiluminación RGB. Diseño
+                    compacto y rendimiento profesional.</p>
+                  <div class="price-container"><strong>Precio: S/ 369.00</strong></div>
+                  <div class="old-price"><s>Antes: S/ 300.00</s></div>
+                  <a href="#" class="btn btn-gamer">Ver Producto</a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Segundo slide (otros 3 productos) -->
+        <div class="carousel-item">
+          <div class="row justify-content-center">
+
+            <!-- Producto 4 -->
+            <div class="col-lg-4 col-md-6 mb-2">
+              <div class="card product-card shadow-sm borde-oscuro position-relative">
+                <div class="discount-label">20% Dscto</div>
+                <img src="img/audifonogamer.png" class="card-img-top" alt="Audífonos Gamer">
+                <div class="card-body">
+                  <h5 class="card-title">Audífono Gamer Havit H2232D</h5>
+                  <p class="card-text small">Conexión 3.5 mm, sonido 7.1, RGB, micrófono desmontable y diadema ajustable
+                    para largas sesiones de juego.</p>
+                  <div class="price-container"><strong>Precio: S/ 68.00</strong></div>
+                  <div class="old-price"><s>Antes: S/ 80.00</s></div>
+                  <a href="#" class="btn btn-gamer">Ver Producto</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Producto 5 -->
+            <div class="col-lg-4 col-md-6 mb-2">
+              <div class="card product-card shadow-sm borde-oscuro position-relative">
+                <div class="discount-label">15% Dscto</div>
+                <img src="img/mouse-logitech.png" class="card-img-top" alt="Mouse Gamer">
+                <div class="card-body">
+                  <h5 class="card-title">Mouse Gaming Logitech G203 RGB</h5>
+                  <p class="card-text small">Mouse con sensor de 16,000 DPI, respuesta de 1ms, conexión USB y RGB
+                    personalizable. Preciso y veloz para gaming competitivo.</p>
+                  <div class="price-container"><strong>Precio: S/ 90.00</strong></div>
+                  <div class="old-price"><s>Antes: S/ 100.00</s></div>
+                  <a href="#" class="btn btn-gamer">Ver Producto</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Producto 6 -->
+            <div class="col-lg-4 col-md-6 mb-2">
+              <div class="card product-card shadow-sm borde-oscuro position-relative">
+                <div class="discount-label">40% Dscto</div>
+                <img src="img/tarjetavideo.png" class="card-img-top" alt="Tarjeta de Video Galax">
+                <div class="card-body">
+                  <h5 class="card-title">Tarjeta de Video Galax Geforce GTX 1650 EX 4GB DDR6 Ex Plus</h5>
+                  <p class="card-text small">Equipo de alto rendimiento, para tareas diseño, ingeniería, arquitectura y
+                    videojuegos con procesador Intel Core i7-12700F</p>
+                  <div class="price-container"><strong>Precio: S/ 649.00</strong></div>
+                  <div class="old-price"><s>Antes: S/ 999.00</s></div>
+                  <a href="#" class="btn btn-gamer">Ver Producto</a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Controles -->
+      <button class="carousel-control-prev" type="button" data-bs-target="#carouselProductosVendidos"
+        data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Anterior</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#carouselProductosVendidos"
+        data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Siguiente</span>
+      </button>
+
+    </div>
+  </section>
+
+
+  <section class="container my-6">
+    <img src="img/anuncio2.png" alt="Anuncio Importec" class="img-fluid w-100">
+  </section>
+
+
+  <section class="container my-5">
+    <h2 class="text-center mb-4">Lo que dicen nuestros clientes</h2>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card resena h-100 shadow-sm p-3">
+          <div class="d-flex align-items-center mb-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" width="40" class="me-2" alt="Hombre">
+            <h5 class="mb-0">Carlos Rodriguez</h5>
+          </div>
+          <p class="card-text">Importec me sorprendió con la rapidez de entrega y la calidad de sus productos. ¡Mi nueva
+            PC gamer va como un cohete! Totalmente recomendado.</p>
+          <div class="text-warning">
+            ⭐⭐⭐⭐⭐
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card resena h-100 shadow-sm p-3">
+          <div class="d-flex align-items-center mb-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135789.png" width="40" class="me-2" alt="Hombre">
+            <h5 class="mb-0">Marco Perez</h5>
+          </div>
+          <p class="card-text">Excelente atención al cliente. Me ayudaron a elegir justo lo que necesitaba para mi
+            oficina en casa. Volveré a comprar sin duda.</p>
+          <div class="text-warning">
+            ⭐⭐⭐⭐☆
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card resena h-100 shadow-sm p-3">
+          <div class="d-flex align-items-center mb-2">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135823.png" width="40" class="me-2" alt="Mujer">
+            <h5 class="mb-0">Julia Bellido</h5>
+          </div>
+          <p class="card-text">Lo que más me gusta de Importec es que no solo tienen productos gamer, sino también
+            soluciones tecnológicas para el día a día. ¡Muy completo!</p>
+          <div class="text-warning">
+            ⭐⭐⭐⭐⭐
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <footer class="footer-custom bg-dark text-white pt-4 mt-5">
+    <div class="container">
+
+      <!-- Redes Sociales -->
+      <div class="d-flex justify-content-center mb-4">
+        <a href="https://facebook.com" target="_blank" class="me-3 social-icon">
+          <img src="https://cdn-icons-png.flaticon.com/512/733/733547.png" width="28" alt="Facebook">
+        </a>
+        <a href="https://instagram.com" target="_blank" class="me-3 social-icon">
+          <img src="https://cdn-icons-png.flaticon.com/512/1384/1384063.png" width="28" alt="Instagram">
+        </a>
+        <a href="https://tiktok.com" target="_blank" class="me-3 social-icon">
+          <img src="https://cdn-icons-png.flaticon.com/512/3046/3046121.png" width="28" alt="TikTok">
+        </a>
+        <a href="https://wa.me/51999888777" target="_blank" class="social-icon">
+          <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" width="28" alt="WhatsApp">
+        </a>
+      </div>
+
+      <!-- Enlaces en columnas -->
+      <div class="row text-center text-md-start">
+        <div class="col-12 col-md-3 mb-3">
+          <a href="acerca.html" class="footer-link d-block mb-2">ACERCA DE</a>
+          <a href="contacto.html" class="footer-link d-block mb-2">CONTACTO</a>
+          <a href="empleo.html" class="footer-link d-block mb-2">EMPLEO</a>
+          <a href="lab-socio-desarrollador.html" class="footer-link d-block mb-2">LAB DE SOCIO DESARROLLADOR</a>
+        </div>
+        <div class="col-12 col-md-3 mb-3">
+          <a href="privacidad.html" class="footer-link d-block mb-2">Política de privacidad</a>
+          <a href="cookies.html" class="footer-link d-block mb-2">CONFIGURACIÓN DE COOKIES</a>
+          <a href="mapa.html" class="footer-link d-block mb-2">MAPA DEL SITIO</a>
+          <a href="inversores.html" class="footer-link d-block mb-2">INVERSORES</a>
+        </div>
+        <div class="col-12 col-md-3 mb-3">
+          <a href="terminos.html" class="footer-link d-block mb-2">TÉRMINOS DE USO</a>
+          <a href="sostenibilidad.html" class="footer-link d-block mb-2">SOSTENIBILIDAD</a>
+          <a href="reciclaje.html" class="footer-link d-block mb-2">Reciclaje</a>
+        </div>
+        <div class="col-12 col-md-3 mb-3">
+          <a href="prensa.html" class="footer-link d-block mb-2">PRENSA</a>
+          <a href="preferencias-email.html" class="footer-link d-block mb-2">PREFERENCIAS DE CORREO ELECTRÓNICO</a>
+          <a href="registro-email.html" class="footer-link d-block mb-2">PÁGINA DE INSCRIPCIÓN POR CORREO
+            ELECTRÓNICO</a>
+        </div>
+      </div>
+
+      <!-- Derechos reservados -->
+      <div class="text-center mt-4 border-top border-secondary pt-3">
+        <p class="mb-0 footer-text">&copy; 2025 Importec. Todos los derechos reservados.</p>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Modal de Anuncio -->
+  <div class="modal fade" id="anuncioModal" tabindex="-1" aria-labelledby="anuncioModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0">
+        <div class="modal-body p-0 position-relative">
+          <button type="button" class="btn-close position-absolute top-0 end-0 m-2" data-bs-dismiss="modal"
+            aria-label="Cerrar"></button>
+          <img src="img/computadora1.png" alt="Anuncio Promocional" class="img-fluid w-100 rounded">
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    function toggleDropdown() {
+      const dropdown = document.getElementById("dropdownMenu");
+      dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
+    }
+
+    // Cierra el dropdown si se hace click fuera de él
+    window.onclick = function (event) {
+      if (!event.target.matches('.btn-user') && !event.target.closest('.dropdown-user')) {
+        const dropdown = document.getElementById("dropdownMenu");
+        if (dropdown && dropdown.style.display === "block") {
+          dropdown.style.display = "none";
+        }
+      }
+    }
+  </script>
+
+</body>
+
+</html>

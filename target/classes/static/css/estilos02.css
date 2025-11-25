@@ -1,0 +1,594 @@
+/* === ESTILOS BASE DEL USUARIO === */
+body {
+  margin: 0;
+  background-color: black;
+  color: white;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* === HEADER GENERAL === */
+.header {
+  background-color: #1f2937;
+  padding: 1.5rem;
+  text-align: center;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+}
+
+.header-title {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: #ff8c42;
+}
+
+/* === CONTENIDO PRINCIPAL === */
+.main {
+  padding: 1.5rem;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .product-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.product-card {
+  background-color: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  padding: 1rem;
+  transition: transform 0.3s;
+  color: black;
+}
+
+.product-card:hover {
+  transform: scale(1.05);
+}
+
+.product-image {
+  width: 100%;
+  height: 12rem;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.product-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: black;
+}
+
+.product-description {
+  font-size: 0.875rem;
+  color: black;
+  margin-bottom: 0.5rem;
+}
+
+.product-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.product-price {
+  font-weight: 400 !important;
+  color: #000 !important;
+}
+
+.add-button {
+  background-color: #ff8c42;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.add-button:hover {
+  background-color: #e6762b;
+}
+
+/* === FOOTER === */
+.footer {
+  text-align: center;
+  margin-top: 2.5rem;
+  padding: 1rem;
+  background-color: #1f2937;
+  color: #9ca3af;
+}
+
+/* === MODALES === */
+.modal-content {
+  background-color: #1f2937;
+  color: black;
+  border-radius: 1rem;
+  border: none;
+}
+
+.modal-header {
+  border-bottom: 1px solid #374151;
+}
+
+.modal-title {
+  color: #ff8c42;
+  font-weight: 700;
+}
+
+.modal-body {
+  padding: 2rem;
+}
+
+.modal-body img {
+  border-radius: 0.75rem;
+  max-width: 100%;
+  height: auto;
+}
+
+.btn-close {
+  filter: invert(1);
+}
+
+#confirmAddToCart {
+  background-color: #ff8c42;
+  border: none;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  transition: background-color 0.2s;
+}
+
+#confirmAddToCart:hover {
+  background-color: #e6762b;
+}
+
+#modalProductPrice {
+  color: #000 !important; /* Color negro */
+  font-weight: normal !important; /* Sin negrita */
+}
+
+
+/* Header personalizado */
+.navbar-custom {
+  background-color: #1e293b; /* Azul oscuro */
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.logo-img {
+  height: 35px;
+}
+
+/* Estilo barra de búsqueda */
+.search-container {
+  width: 45%;
+  max-width: 600px;
+  background-color: white;
+  border-radius: 30px;
+  overflow: hidden;
+  margin: 0 1rem;
+}
+
+.search-input {
+  border: none;
+  padding-left: 20px;
+  border-radius: 30px 0 0 30px;
+}
+
+.search-input:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+.search-btn {
+  background-color: #fc8c3c;
+  border: none;
+  border-radius: 0 30px 30px 0;
+  padding: 0 15px;
+}
+/* Estilo para el formulario de búsqueda en el header */
+.search-box {
+  background-color: white;
+  border-radius: 30px;
+  overflow: hidden;
+  height: 40px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+}
+
+.search-box input.form-control {
+  border: none;
+  padding: 10px 15px;
+  flex: 1;
+  border-radius: 30px 0 0 30px;
+  outline: none;
+  box-shadow: none;
+}
+
+.search-box button.btn {
+  background-color: #ff914d;
+  color: black;
+  border: none;
+  padding: 0 15px;
+  border-radius: 0 30px 30px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* Navegación */
+.nav-link {
+  color: white;
+  margin-left: 15px;
+  transition: color 0.3s ease;
+  font-weight: 500;
+}
+
+.nav-hover:hover {
+  color: #fc8c3c;
+}
+
+/* === SESIÓN / LOGIN === */
+.session-link {
+  color: white;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.session-link img {
+  width: 20px;
+}
+
+/* === MENÚ INFERIOR === */
+.main-menu {
+  background-color: #ff8c42;
+  padding: 10px 0;
+}
+
+.main-menu a {
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 10px 15px;
+  display: inline-block;
+  transition: background 0.3s;
+}
+
+.main-menu a:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+  border-radius: 5px;
+}
+
+.main-menu i {
+  margin-right: 5px;
+}
+
+/* === MODAL LOGIN NUEVO === */
+.nav-tabs .nav-link.active {
+  background-color: #ff8c42;
+  color: white;
+}
+
+.nav-tabs .nav-link {
+  color: #1f2937;
+}
+
+.btn-login {
+  background-color: #ff8c42;
+  color: white;
+}
+
+.btn-login:hover {
+  background-color: #e6762b;
+}
+
+/* === CARRUSEL DE PRODUCTOS === */
+.carousel-section {
+  position: relative;
+}
+
+.carousel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  border-bottom: 2px solid #ff8c42;
+  padding-bottom: 5px;
+}
+
+.carousel-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.carousel-btn {
+  background-color: #ff8c42;
+  border: none;
+  color: #fff;
+  font-size: 20px;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.carousel-btn:hover {
+  background-color: #e6762b;
+}
+
+.carousel-container {
+  display: flex;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  gap: 20px;
+  padding-bottom: 10px;
+}
+
+.carousel-container::-webkit-scrollbar {
+  display: none;
+}
+
+.product-card {
+  flex: 0 0 auto;
+  width: 300px;
+  background: #fff;
+  border-radius: 10px;
+  padding: 15px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  color: black;
+}
+
+.product-title {
+  font-size: 18px;
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+.product-description {
+  font-size: 14px;
+  margin: 10px 0;
+  color: black;
+}
+
+.product-price {
+  font-size: 16px;
+  font-weight: bold;
+  color: black;
+}
+
+.add-button {
+  background-color: #ff8c42;
+  border: none;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background 0.3s;
+}
+
+.add-button:hover {
+  background-color: #e6762b;
+}
+
+.footer-link {
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.footer-link:hover {
+  color: #ff8c42;
+  text-decoration: underline;
+}
+.cart-icon .btn {
+  font-size: 1.3rem;
+  padding: 6px 12px;
+  position: relative;
+  border: none;
+  background: none;
+  color: white;
+}
+
+.cart-count {
+  font-size: 0.75rem;
+  padding: 4px 6px;
+}
+/* === SUBMENÚ "CATEGORÍAS" === */
+
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-content {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background-color: white;
+  min-width: 220px;
+  border-radius: 1rem;
+  padding: 0.75rem;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+  z-index: 1000;
+}
+
+.dropdown:hover .dropdown-content {
+  display: block;
+}
+
+.dropdown-content a {
+  display: block;
+  color: #111827;
+  background-color: #fff;
+  text-decoration: none;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 5px 10px rgba(0,0,0,0.05);
+  transition: background-color 0.3s, transform 0.2s;
+}
+
+.dropdown-content a:hover {
+  background-color: #00c3ff;
+  color: white;
+  transform: translateX(5px);
+}
+.floating-cart {
+  background-color: #1A1F3C; /* azul oscuro */
+  color: white;
+  border-left: 5px solid #FF914D; /* anaranjado claro */
+  width: 300px;
+  position: fixed;
+  top: 60px;
+  right: 0;
+  z-index: 1050;
+  border-radius: 8px 0 0 8px;
+  display: none; /* oculto por defecto */
+}
+
+.floating-cart .cart-header {
+  background-color: #FF914D;
+  color: #1A1F3C;
+  font-weight: bold;
+}
+
+.floating-cart .btn-outline-primary {
+  border-color: #FF914D;
+  color: #FF914D;
+}
+
+.floating-cart .btn-outline-primary:hover {
+  background-color: #FF914D;
+  color: white;
+}
+
+.floating-cart .btn-success {
+  background-color: #1A1F3C;
+  border-color: #1A1F3C;
+  color: white;
+}
+
+.floating-cart .btn-success:hover {
+  background-color: #141933;
+}
+
+.floating-cart .cart-items {
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.floating-cart .cart-items::-webkit-scrollbar {
+  width: 5px;
+}
+
+.floating-cart .cart-items::-webkit-scrollbar-thumb {
+  background-color: #FF914D;
+  border-radius: 10px;
+}
+.modal-content {
+  border-radius: 1rem;
+  box-shadow: 0 0 30px rgba(0,0,0,0.4);
+}
+
+.modal-body form .form-control {
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+}
+
+.modal-body form .form-control:focus {
+  border-color: #f97316; /* anaranjado moderno */
+  box-shadow: 0 0 0 0.2rem rgba(249, 115, 22, 0.25);
+}
+
+.modal-header {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.modal-header .nav-tabs .nav-link {
+  border: none;
+  color: #333;
+  font-weight: 500;
+}
+
+.modal-header .nav-tabs .nav-link.active {
+  border-bottom: 3px solid #f97316;
+  color: #f97316;
+}
+.btn-orange {
+  background-color: #1e293b;
+  color: white;
+  border: none;
+  transition: background-color 0.3s ease;
+}
+
+.btn-orange:hover {
+  background-color: #f97316; /* anaranjado */
+  color: white;
+}
+.user-dropdown {
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.user-dropdown:hover {
+  color: #f97316; /* anaranjado al pasar el cursor */
+}
+
+.username-text {
+  font-weight: 600;
+  color: inherit; /* hereda el color blanco o anaranjado */
+}
+
+.custom-dropdown-menu {
+  border-radius: 0.75rem;
+  box-shadow: 0 0 20px rgba(0,0,0,0.2);
+  overflow: hidden;
+}
+
+.custom-dropdown-menu .dropdown-item {
+  transition: background-color 0.3s;
+}
+
+.custom-dropdown-menu .dropdown-item:hover {
+  background-color: #f97316; /* anaranjado */
+  color: white;
+}
+
+.modal-dialog-empty-cart {
+  position: absolute;
+  top: 70px; /* ajusta según la posición de tu carrito */
+  right: 20px; /* igual que el carrito flotante */
+  margin: 0;
+  max-width: 320px; /* mismo ancho que tu carrito */
+}
+
+.modal-dialog-empty-cart .modal-content {
+  border-radius: 0.75rem;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+
+
